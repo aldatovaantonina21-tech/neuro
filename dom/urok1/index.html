@@ -108,6 +108,15 @@ details.help div p{font-size:15px;margin-bottom:8px}
 .stars i{position:absolute;top:-30px;color:var(--red);font-style:normal;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
 .done{display:none;text-align:center}.done.on{display:block;animation:pop .4s}
+.tabs{display:flex;gap:6px;background:#ebe6e0;border-radius:30px;padding:5px;margin:6px 0}
+.tabb{flex:1;padding:11px 6px;border-radius:26px;font-weight:800;font-size:15px;color:var(--muted);transition:.25s}
+.tabb.on{background:var(--card);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.tabc{display:none}.tabc.on{display:block;animation:up .4s forwards}
+.home{display:flex;justify-content:center;gap:14px;background:linear-gradient(135deg,#2b2622,#5a3a30);border-radius:24px;padding:20px;margin:14px 0}
+.app-ico{width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;font-size:22px}
+.app-ico.gpt{background:#fff;color:#111;font-weight:800;font-size:13px;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.6,.4,1);position:relative}
+.app-ico.gpt.on{transform:scale(1)}
+.app-ico.gpt::after{content:"ChatGPT";position:absolute;bottom:-18px;font-size:10px;color:#fff;font-weight:600}
 .ok-line{display:none;color:#1f7a3a;font-weight:800;text-align:center;margin-top:8px}.ok-line.on{display:block;animation:pop .3s}
 </style></head>
 <body>
@@ -187,6 +196,34 @@ details.help div p{font-size:15px;margin-bottom:8px}
    <details class="help u" style="--i:4"><summary>Не получается?</summary><div>
     <p><b>Просит подтвердить почту</b> — открой почту, найди письмо от OpenAI и нажми в нём кнопку.</p>
     <p><b>Предлагает купить подписку</b> — закрой окно крестиком. Нам хватит бесплатной версии.</p></div></details>
+  </section>
+
+  <section class="slide">
+   <span class="badge u"><b>★</b>Важно</span>
+   <h2 class="u" style="--i:1">Сохрани ChatGPT <em>под рукой</em></h2>
+   <p class="u" style="--i:2">Чтобы каждый раз не искать ссылку, добавь ChatGPT на экран телефона — появится значок, как у приложения. Выбери свой телефон:</p>
+   <div class="tabs u" style="--i:3"><button class="tabb on" data-t="ios">iPhone</button><button class="tabb" data-t="and">Android</button><button class="tabb" data-t="pc">Ноутбук</button></div>
+   <div class="card u" style="--i:4">
+    <div class="tabc on" data-t="ios"><ol class="steps" style="margin:4px 0 0">
+     <li>Открой chatgpt.com в <b>Safari</b>.</li>
+     <li>Внизу нажми <b>«Поделиться»</b> — квадратик со стрелкой вверх <span class="kb">⇪</span>.</li>
+     <li>Пролистай и выбери <b>«На экран „Домой“»</b>.</li>
+     <li>Нажми <b>«Добавить»</b> справа вверху.</li></ol></div>
+    <div class="tabc" data-t="and"><ol class="steps" style="margin:4px 0 0">
+     <li>Открой chatgpt.com в <b>Chrome</b>.</li>
+     <li>Справа вверху нажми три точки <span class="kb">⋮</span>.</li>
+     <li>Выбери <b>«Добавить на главный экран»</b> (иногда «Установить приложение»).</li>
+     <li>Нажми <b>«Добавить»</b>.</li></ol></div>
+    <div class="tabc" data-t="pc"><ol class="steps" style="margin:4px 0 0">
+     <li>Открой chatgpt.com в браузере.</li>
+     <li>Нажми <b>звёздочку ☆</b> справа в адресной строке (или <span class="kb">Ctrl</span> + <span class="kb">D</span>).</li>
+     <li>Нажми <b>«Готово»</b>. Теперь ChatGPT всегда в закладках.</li></ol></div>
+   </div>
+   <div class="home u" style="--i:5"><div class="app-ico">✦</div><div class="app-ico">✉</div><div class="app-ico">📷</div><div class="app-ico gpt" id="gptIco"><span>GPT</span></div></div>
+   <button class="btn red pulse u" style="--i:6" id="homeBtn">Я сохранила ✦</button>
+   <details class="help u" style="--i:7"><summary>Открылось внутри Telegram</summary><div>
+    <p>Если ChatGPT открылся прямо в Telegram, нажми <span class="kb">⋯</span> или <span class="kb">⋮</span> справа вверху → <b>«Открыть в браузере»</b>. И уже там добавь на экран.</p>
+    <p>Этот урок тоже не потеряется: ссылка на него всегда лежит в «Штабе ИИ».</p></div></details>
   </section>
 
   <section class="slide">
@@ -323,6 +360,9 @@ st.addEventListener('touchend',e=>{if(e.target.closest('.chatbox'))return;const 
 function stars(n){const w=$('stars');for(let k=0;k<n;k++){const i=document.createElement('i');i.textContent=Math.random()<.5?'✦':'❤';i.style.left=Math.random()*100+'vw';i.style.fontSize=(14+Math.random()*20)+'px';i.style.animationDuration=(1.8+Math.random()*1.6)+'s';i.style.animationDelay=(Math.random()*.4)+'s';w.appendChild(i);setTimeout(()=>i.remove(),4000)}}
 document.querySelectorAll('.chk').forEach(c=>c.onclick=()=>{c.classList.toggle('ok');if(document.querySelectorAll('.chk.ok').length===4)stars(18)});
 function typeIn(el,t,cb){el.classList.remove('ph');el.classList.add('typing');el.textContent='';let k=0;const iv=setInterval(()=>{el.textContent=t.slice(0,++k);if(k>=t.length){clearInterval(iv);el.classList.remove('typing');cb&&cb()}},70)}
+document.querySelectorAll('.tabb').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabb').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tabc').forEach(c=>c.classList.toggle('on',c.dataset.t===b.dataset.t))});
+if(/Android/i.test(navigator.userAgent))document.querySelector('.tabb[data-t=and]').click();else if(!/iPhone|iPad/i.test(navigator.userAgent)&&!/Mobi/i.test(navigator.userAgent))document.querySelector('.tabb[data-t=pc]').click();
+$('homeBtn').onclick=()=>{$('gptIco').classList.add('on');$('homeBtn').textContent='✓ Теперь ChatGPT всегда под рукой';$('homeBtn').classList.add('copied');$('homeBtn').classList.remove('pulse');stars(14)};
 /* hi trainer */
 let hiStage=0;
 $('hiField').onclick=()=>{if(hiStage)return;hiStage=1;$('hiField').classList.remove('hot');typeIn($('hiField'),'Привет!',()=>{$('hiSend').classList.add('ready','hot');hiStage=2})};
