@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4f1">
+  <meta name="description" content="Пошаговый урок: настраиваем в ChatGPT помощника для монтажа видео и создания каруселей прямо с телефона.">
+  <title>Свой ИИ-видеомонтажёр в телефоне · Практикум по видеомонтажу</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f4f1;
+      --card: #fffefa;
+      --ink: #211f20;
+      --muted: #6f6b68;
+      --red: #c91622;
+      --red-dark: #a70f1a;
+      --line: #e5e0dc;
+      --soft-red: #f8e9e8;
+      --green: #347a5c;
+      --shadow: 0 18px 54px rgba(40, 28, 25, .08);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55; }
+    a { color: inherit; }
+    button { font: inherit; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { position: sticky; z-index: 10; top: 0; border-bottom: 1px solid rgba(229,224,220,.8); background: rgba(246,244,241,.94); backdrop-filter: blur(14px); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 24px; }
+    .brand { color: var(--red); font: italic 26px/1.1 Georgia, serif; text-decoration: none; white-space: nowrap; }
+    .topnav { display: flex; align-items: center; gap: 26px; }
+    .topnav a { font-size: 14px; color: #4e4a48; text-decoration: none; }
+    .topnav a:hover, .text-link:hover { color: var(--red); }
+    .tiny-pill { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: #514c49; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+
+    .hero { padding: 68px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.17fr) minmax(290px, .83fr); align-items: center; gap: 54px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px; color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow::before { width: 25px; height: 1px; background: var(--red); content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.035em; }
+    h1 { max-width: 700px; margin-bottom: 14px; font-size: clamp(48px, 6.8vw, 82px); line-height: .98; }
+    .accent-line { display: block; margin-top: 7px; color: var(--red); font-style: italic; }
+    .hero-copy { max-width: 570px; color: #625e5b; font-size: 18px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 7px 18px rgba(201,22,34,.16); transition: transform .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); background: var(--red-dark); }
+    .button.secondary { border-color: #d9d2cd; background: transparent; color: var(--ink); box-shadow: none; }
+    .button.secondary:hover { border-color: var(--red); color: var(--red); }
+    .hero-note { margin: 18px 0 0; color: #817b77; font-size: 14px; }
+    .hero-art { position: relative; min-height: 405px; display: grid; place-items: center; overflow: hidden; border: 1px solid #ebe5e0; border-radius: 34px; background: linear-gradient(145deg, #fffefa 0%, #f4eeea 100%); box-shadow: var(--shadow); }
+    .hero-art::before, .hero-art::after { position: absolute; border: 1px solid rgba(201,22,34,.12); border-radius: 50%; content: ""; }
+    .hero-art::before { width: 340px; height: 340px; }
+    .hero-art::after { width: 270px; height: 270px; }
+    .seal { position: relative; z-index: 1; display: grid; width: 142px; height: 142px; place-items: center; border-radius: 50%; background: var(--red); color: white; font: italic 74px/1 Georgia, serif; box-shadow: 0 15px 34px rgba(180,12,23,.18); }
+    .hero-art-label { position: absolute; z-index: 2; bottom: 50px; left: 50%; transform: translateX(-50%); padding: 11px 18px; border-radius: 999px; background: white; box-shadow: 0 8px 26px rgba(40,28,25,.09); font-size: 13px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+    .hero-art-label span { display: inline-grid; width: 25px; height: 25px; margin-right: 8px; place-items: center; border-radius: 50%; background: var(--red); color: white; }
+
+    .quickbar { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin: 0 0 22px; }
+    .progress-card, .quote-card { padding: 20px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+    .progress-title { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-weight: 700; }
+    .progress-title span:last-child { color: var(--red); font-size: 14px; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 8px; background: #eee9e5; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--red); transition: width .3s ease; }
+    .progress-help { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+    .quote-card { display: flex; align-items: center; gap: 14px; color: #5e5956; font: italic 16px/1.45 Georgia, serif; }
+    .quote-mark { flex: 0 0 auto; color: var(--red); font-size: 34px; line-height: .8; }
+
+    .section { padding: 70px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 28px; }
+    .section-head h2 { margin: 0; font-size: clamp(34px, 4.3vw, 51px); line-height: 1.04; }
+    .section-head p { max-width: 430px; margin: 0; color: var(--muted); }
+    .section-kicker { margin-bottom: 10px; color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .road-card { position: relative; min-height: 200px; padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .road-card:hover { transform: translateY(-3px); border-color: #d7c9c3; box-shadow: var(--shadow); }
+    .road-card .num { display: inline-grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--soft-red); color: var(--red); font-size: 13px; font-weight: 700; }
+    .road-card h3 { margin: 19px 0 7px; font-size: 24px; line-height: 1.1; }
+    .road-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .road-card .status { display: inline-block; margin-top: 16px; color: #7a736e; font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+    .road-card.ready .status { color: var(--green); }
+
+    .lesson-wrap { background: #eeebe7; }
+    .lesson-list { display: grid; gap: 18px; }
+    .lesson { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 20px; padding: 28px; border: 1px solid #e6dfda; border-radius: 24px; background: var(--card); box-shadow: 0 8px 30px rgba(40,28,25,.035); scroll-margin-top: 96px; }
+    .lesson-number { display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid #efc6c5; border-radius: 50%; color: var(--red); font: italic 25px Georgia, serif; }
+    .lesson-top { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .lesson h3 { margin: 0 0 8px; font-size: clamp(25px, 3vw, 34px); line-height: 1.1; }
+    .lesson-copy { max-width: 760px; margin-bottom: 19px; color: var(--muted); }
+    .lesson-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .lesson .button { min-height: 46px; padding-inline: 19px; font-size: 14px; }
+    .check-button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px; border: 1px solid #ded7d1; border-radius: 999px; background: transparent; color: #504a46; cursor: pointer; font-size: 14px; font-weight: 700; }
+    .check-button:hover { border-color: var(--red); color: var(--red); }
+    .check-mark { display: grid; width: 21px; height: 21px; place-items: center; border: 1px solid #bdb4ae; border-radius: 50%; font-size: 12px; }
+    .check-button[aria-pressed="true"] { border-color: #c5dfd2; background: #edf7f1; color: var(--green); }
+    .check-button[aria-pressed="true"] .check-mark { border-color: var(--green); background: var(--green); color: white; }
+    .video-placeholder { display: flex; align-items: center; gap: 14px; max-width: 650px; padding: 14px 17px; border: 1px dashed #d8c9c2; border-radius: 15px; background: #fbf8f5; color: #69625e; }
+    .play-dot { display: grid; flex: 0 0 auto; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--soft-red); color: var(--red); font-size: 13px; }
+    .video-placeholder strong { display: block; color: var(--ink); font-size: 14px; }
+    .video-placeholder span { display: block; font-size: 13px; }
+    .lesson-details { margin-top: 17px; border-top: 1px solid #eee9e5; }
+    .lesson-details summary { padding-top: 15px; color: var(--red); cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; }
+    .lesson-details summary::-webkit-details-marker { display: none; }
+    .lesson-details summary::after { content: "+"; float: right; font-size: 20px; font-weight: 400; line-height: 1; }
+    .lesson-details[open] summary::after { content: "−"; }
+    .lesson-details ul { display: grid; gap: 9px; margin: 12px 0 3px; padding-left: 20px; color: #5f5a56; }
+    .lesson-details li::marker { color: var(--red); }
+    .microsteps { display: grid; gap: 9px; margin: 15px 0 0; padding-left: 22px; color: #514c49; }
+    .microsteps li { padding-left: 4px; }
+    .microsteps li::marker { color: var(--red); font-weight: 700; }
+    .note { margin: 13px 0 0; padding: 13px 15px; border-left: 3px solid var(--red); border-radius: 0 12px 12px 0; background: #fbf3f1; color: #5f5652; font-size: 14px; }
+    .resource-list { display: grid; gap: 10px; margin-top: 15px; }
+    .resource-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 15px; border: 1px solid #e8e1dc; border-radius: 14px; background: #fff; }
+    .resource-row strong { display: block; font-size: 14px; }
+    .resource-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+    .download-link { flex: 0 0 auto; color: var(--red); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .prompt-box { margin-top: 16px; padding: 17px; border: 1px solid #ded7d1; border-radius: 16px; background: #f8f5f1; }
+    .prompt-box pre { max-height: 240px; overflow: auto; margin: 10px 0 14px; color: #373230; font: 14px/1.55 Arial, sans-serif; white-space: pre-wrap; }
+    .prompt-box .check-button { background: white; }
+    .next-step { scroll-margin-top: 96px; }
+    .next-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 30px; border: 1px solid #ecd0cc; border-radius: 25px; background: linear-gradient(135deg,#fffefa,#f8eae7); }
+    .next-card h3 { margin: 0 0 8px; font-size: clamp(28px,3vw,38px); }
+    .next-card p { max-width: 720px; margin: 0; color: #625a56; }
+    .next-placeholder { padding: 13px 16px; border: 1px dashed #cda8a2; border-radius: 14px; color: #6c514d; font-size: 13px; text-align: center; }
+
+    .materials-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .material-card { display: flex; min-height: 154px; align-items: flex-start; gap: 16px; padding: 22px; border: 1px solid var(--line); border-radius: 21px; background: var(--card); }
+    .material-icon { display: grid; flex: 0 0 auto; width: 44px; height: 44px; place-items: center; border-radius: 14px; background: var(--soft-red); color: var(--red); font-size: 19px; }
+    .material-card h3 { margin: 1px 0 6px; font-size: 22px; }
+    .material-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .material-status { display: inline-block; margin-top: 12px; color: #817a75; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
+    .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 50px; align-items: start; }
+    .faq-intro h2 { margin-bottom: 14px; font-size: clamp(34px, 4vw, 48px); line-height: 1.05; }
+    .faq-intro p { color: var(--muted); }
+    .faq { border-top: 1px solid var(--line); }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary { padding: 18px 0; cursor: pointer; font-weight: 700; list-style: none; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; float: right; color: var(--red); font-size: 20px; font-weight: 400; }
+    .faq details[open] summary::after { content: "−"; }
+    .faq details p { max-width: 600px; margin: -3px 0 18px; color: var(--muted); }
+
+    .support { padding: 0 0 68px; }
+    .support-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 25px; padding: 28px 32px; border-radius: 25px; background: #231f20; color: white; }
+    .support-card .section-kicker { color: #f28c91; }
+    .support-card h2 { margin: 0 0 6px; font-size: 30px; }
+    .support-card p { max-width: 600px; margin: 0; color: #d2cecb; }
+    .support-placeholder { padding: 12px 17px; border: 1px solid rgba(255,255,255,.24); border-radius: 14px; color: #f2e9e9; font-size: 13px; text-align: center; }
+    footer { padding: 23px 0 34px; border-top: 1px solid var(--line); color: #817b77; font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 15px; }
+    .text-link { color: var(--red); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+    @media (max-width: 780px) {
+      .shell { width: min(100% - 28px, 560px); }
+      .topbar-inner { min-height: 62px; }
+      .topnav { display: none; }
+      .tiny-pill { padding: 7px 9px; font-size: 10px; }
+      .hero { padding: 44px 0 36px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .hero-copy { font-size: 16px; }
+      .hero-art { min-height: 260px; border-radius: 26px; }
+      .hero-art::before { width: 235px; height: 235px; }
+      .hero-art::after { width: 190px; height: 190px; }
+      .seal { width: 104px; height: 104px; font-size: 55px; }
+      .hero-art-label { bottom: 23px; }
+      .quickbar { grid-template-columns: 1fr; gap: 10px; }
+      .section { padding: 48px 0; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 13px; }
+      .roadmap { grid-template-columns: 1fr; gap: 10px; }
+      .road-card { min-height: 0; padding: 18px; }
+      .road-card h3 { margin-top: 12px; font-size: 22px; }
+      .road-card .status { margin-top: 10px; }
+      .lesson { grid-template-columns: 46px minmax(0,1fr); gap: 12px; padding: 18px 15px; border-radius: 19px; }
+      .lesson-number { width: 42px; height: 42px; font-size: 20px; }
+      .lesson h3 { font-size: 25px; }
+      .lesson-copy { font-size: 15px; }
+      .lesson-actions { align-items: stretch; flex-direction: column; }
+      .lesson-actions .button, .lesson-actions .check-button { width: 100%; }
+      .resource-row { align-items: flex-start; flex-direction: column; gap: 6px; }
+      .video-placeholder { align-items: flex-start; }
+      .materials-grid { grid-template-columns: 1fr; gap: 10px; }
+      .material-card { min-height: 0; padding: 18px; }
+      .faq-grid { grid-template-columns: 1fr; gap: 24px; }
+      .support-card { grid-template-columns: 1fr; padding: 23px 20px; }
+      .next-card { grid-template-columns: 1fr; padding: 22px 18px; }
+      .support-placeholder { width: 100%; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top">Практикум</a>
+      <nav class="topnav" aria-label="Разделы урока">
+        <a href="#program">Программа</a>
+        <a href="#lessons">Уроки</a>
+        <a href="#materials">Материалы</a>
+        <a href="#next">Дальше</a>
+      </nav>
+      <span class="tiny-pill">Удобно с телефона</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="main-title">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Практикум по видеомонтажу · GPT</div>
+          <h1 id="main-title">Свой ИИ-видеомонтажёр<span class="accent-line">в телефоне</span></h1>
+          <p class="hero-copy">Настроим в GPT помощника для коротких видео и отдельного агента для каруселей. Сначала подготовим телефон, потом вместе пройдём каждое действие — без скачков между шагами.</p>
+          <div class="hero-actions">
+            <a class="button" href="#registration">Начать с шага 1</a>
+            <a class="button secondary" href="#program">Посмотреть весь путь</a>
+          </div>
+          <p class="hero-note">Можно возвращаться к шагам в удобном темпе. Отметки сохраняются на этом устройстве.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="seal">ИИ</div>
+          <div class="hero-art-label"><span>1</span>ВИДЕО · КАРУСЕЛИ · GPT</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell quickbar" aria-label="Прогресс урока">
+      <div class="progress-card">
+        <div class="progress-title"><span>Твой путь по уроку</span><span id="progress-count">0 из 7 шагов</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Выполнено шагов" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><div class="progress-fill"></div></div>
+        <p class="progress-help">Нажимай «Готово» после каждого шага — прогресс останется в браузере.</p>
+      </div>
+      <div class="quote-card"><span class="quote-mark" aria-hidden="true">“</span><span>Тебе можно проще. Не нужно знать монтаж заранее — начнём с того, что у тебя уже есть.</span></div>
+    </section>
+
+    <section class="section shell" id="program">
+      <div class="section-head">
+        <div><div class="section-kicker">Маршрут урока</div><h2>Семь шагов<br>от входа до готового ролика</h2></div>
+        <p>Идём только по порядку: регистрация, VPN, материалы, стиль, настройка помощников и практика. В каждом шаге будет короткий список действий.</p>
+      </div>
+      <div class="roadmap">
+        <a class="road-card ready" href="#registration"><span class="num">01</span><h3>Зарегистрироваться</h3><p>Открыть GPT и сохранить его на телефоне.</p><span class="status">Урок уже есть</span></a>
+        <a class="road-card" href="#vpn"><span class="num">02</span><h3>Подготовить доступ</h3><p>Установить SOCKS VPN и проверить подключение.</p><span class="status">Ссылка готова</span></a>
+        <a class="road-card" href="#files"><span class="num">03</span><h3>Сохранить материалы</h3><p>Скачать навыки и загрузить их в проект GPT.</p><span class="status">Файлы уже собраны</span></a>
+        <a class="road-card" href="#video-agent"><span class="num">04</span><h3>Настроить видеомонтажёра</h3><p>Выбрать стиль, шрифты и модель 6.3.1.</p><span class="status">Добавим видео</span></a>
+        <a class="road-card" href="#carousel-agent"><span class="num">05</span><h3>Настроить агента каруселей</h3><p>Подключить навыки, темы и заголовки.</p><span class="status">Добавим видео</span></a>
+        <a class="road-card" href="#fallback"><span class="num">06</span><h3>Подготовить запасной запрос</h3><p>Использовать его, если звук или титры не распознаны.</p><span class="status">Запрос уже готов</span></a>
+        <a class="road-card" href="#next"><span class="num">07</span><h3>Сделать первый ролик</h3><p>Проверить работу и продолжить в марафоне.</p><span class="status">Добавим задание</span></a>
+      </div>
+    </section>
+
+    <div class="lesson-wrap" id="lessons">
+      <div class="section shell">
+        <div class="section-head">
+          <div><div class="section-kicker">Идём по порядку</div><h2>Уроки и действия</h2></div>
+          <p>Открывай следующий шаг, когда закончишь предыдущий. Все будущие видео будут встроены прямо сюда.</p>
+        </div>
+        <div class="lesson-list">
+          <article class="lesson" id="registration">
+            <div class="lesson-number">01</div>
+            <div>
+              <div class="lesson-top">Шаг 1 · Подготовка</div>
+              <h3>Зарегистрируйся в ChatGPT</h3>
+              <p class="lesson-copy">Если аккаунт уже есть — просто открой его на телефоне. Если нет, пройди знакомую пошаговую презентацию: там показано, куда нажать и как сохранить ChatGPT под рукой.</p>
+              <div class="lesson-actions">
+                <a class="button" href="https://aldatovaantonina21-tech.github.io/neuro/dom/urok1/" target="_blank" rel="noopener noreferrer">Открыть урок регистрации</a>
+                <button class="check-button" type="button" data-step="registration" aria-pressed="false"><span class="check-mark" aria-hidden="true"></span><span>Я сделала</span></button>
+              </div>
+              <details class="lesson-details"><summary>Перед переходом проверь</summary><ul><li>У тебя под рукой телефон и почта для входа.</li><li>После регистрации вернись на эту страницу — она останется в отдельной вкладке.</li><li>Если ChatGPT уже открыт, можно сразу отметить шаг и идти дальше.</li></ul></details>
+            </div>
+          </article>
+
+          <article class="lesson" id="vpn">
+            <div class="lesson-number">02</div>
+            <div>
+              <div class="lesson-top">Шаг 2 · Подключение</div>
+              <h3>Установи SOCKS VPN и проверь GPT</h3>
+              <p class="lesson-copy">Для входа и работы с GPT нужен стабильный VPN. Установи наш SOCKS VPN по пригласительной ссылке, затем выбери сервер США или Германию.</p>
+              <ol class="microsteps"><li>Открой ссылку на SOCKS VPN и установи приложение на телефон.</li><li>Подключись к серверу США или Германии.</li><li>Вернись в GPT и проверь, что сайт открывается и отвечает.</li></ol>
+              <div class="lesson-actions" style="margin-top:16px"><a class="button" href="https://t.me/sokovpn_bot?start=reftXVMSkg7" target="_blank" rel="noopener noreferrer">Установить SOCKS VPN</a></div>
+              <p class="note">Если GPT долго грузится или не отвечает, сначала проверь подключение VPN и попробуй другой из этих серверов. На слабом бесплатном VPN сервис может работать нестабильно.</p>
+              <details class="lesson-details"><summary>Если нужен платный доступ без зарубежной карты</summary><p class="lesson-copy" style="margin:12px 0 0">Если у тебя нет зарубежной карты, напиши Никите в Telegram. Чтобы он понял, что ты от Тони и применил специальную цену, используй кодовую фразу «Я от Тони».</p><ol class="microsteps"><li>Нажми кнопку «Написать Никите в Telegram». Если Telegram не открылся, найди его через поиск по имени пользователя.</li><li>Проверь, что username указан точно: <strong>@SakuraPSN26</strong>.</li><li>Открой чат и отправь сообщение: «Здравствуйте! Я от Тони, прохожу практикум “Свой ИИ-видеомонтажёр в телефоне”. Подскажите, пожалуйста, актуальную цену на оплату ChatGPT и пришлите шаги оплаты с телефона».</li><li>Уточни цену и порядок оплаты до перевода денег.</li></ol><div class="lesson-actions" style="margin-top:16px"><a class="button" href="https://t.me/SakuraPSN26" target="_blank" rel="noopener noreferrer">Написать Никите в Telegram</a></div><div class="video-placeholder" style="margin-top:12px"><span class="play-dot" aria-hidden="true">▶</span><div><strong>Видеоинструкцию по оплате с телефона добавим сюда</strong><span>Покажем, как открыть чат, отправить кодовую фразу и пройти оплату.</span></div></div></details>
+              <div class="lesson-actions" style="margin-top:16px"><button class="check-button" type="button" data-step="vpn" aria-pressed="false"><span class="check-mark" aria-hidden="true"></span><span>VPN подключён</span></button></div>
+            </div>
+          </article>
+
+          <article class="lesson" id="files">
+            <div class="lesson-number">03</div>
+            <div>
+              <div class="lesson-top">Шаг 3 · Материалы</div>
+              <h3>Создай проект и сохрани материалы</h3>
+              <p class="lesson-copy">Создай в GPT отдельный проект «Мой монтажёр». Обычный чат подходит для разового вопроса, а в проекте будут собраны общая инструкция, материалы и чаты про видео и карусели.</p>
+              <ol class="microsteps"><li>Скачай четыре основных файла ниже.</li><li>На iPhone найди их в Safari → «Загрузки» или «Файлы» → «Загрузки». На Android открой Chrome → ⋮ → «Загрузки» или приложение «Файлы».</li><li>В GPT открой «Проекты» → «Новый проект» и назови его «Мой монтажёр».</li><li>Нажми «+» → «Добавить файлы», открой «Загрузки» и выбери документы. Если не получается выбрать все сразу, прикрепляй по одному.</li><li>Дождись карточек или названий файлов в проекте. Затем перейди к шагу 4.</li></ol>
+              <div class="resource-list">
+                <div class="resource-row"><div><strong>Основной набор инструкций и навыков</strong><small>Монтажёр, карусели, Reels и подписи — в одном файле.</small></div><a class="download-link" href="materials/project-skills-and-instructions.md" download>Скачать MD</a></div>
+                <div class="resource-row"><div><strong>150 идей для Reels</strong><small>Подборка тем, чтобы было с чего начать.</small></div><a class="download-link" href="materials/reels-ideas-150.pdf" download>Скачать PDF</a></div>
+               <div class="resource-row"><div><strong>Заголовки для коротких Reels</strong><small>Новая памятка с примерами и промптом для своих вариантов.</small></div><a class="download-link" href="materials/lazy-reel-headlines.pdf" download>Скачать PDF</a></div>
+                <div class="resource-row"><div><strong>Заголовок, текст и призыв</strong><small>Четыре промпта для публикаций.</small></div><a class="download-link" href="materials/hook-copy-cta-prompts.pdf" download>Скачать PDF</a></div>
+              </div>
+              <details class="lesson-details"><summary>Дополнительные материалы по монтажу</summary><div class="resource-list"><div class="resource-row"><div><strong>Пошаговый гайд: файлы и монтаж с телефона</strong><small>Где найти загрузки, как создать проект, прикрепить материалы и попросить план монтажа.</small></div><a class="download-link" href="materials/chatgpt-reels-montage-notes.pdf" download>Скачать PDF</a></div><div class="resource-row"><div><strong>Три схемы монтажа для телефона</strong><small>Новые промпты для разного темпа и подачи ролика.</small></div><a class="download-link" href="materials/wow-montage-prompts.pdf" download>Скачать PDF</a></div></div></details>
+              <p class="note">Не добавляй в проект пароли и личные данные. Загружай только файлы из этого урока и свои материалы.</p>
+              <div class="lesson-actions" style="margin-top:16px"><button class="check-button" type="button" data-step="files" aria-pressed="false"><span class="check-mark" aria-hidden="true"></span><span>Я сохранила файлы</span></button></div>
+            </div>
+          </article>
+
+          <article class="lesson" id="video-agent">
+            <div class="lesson-number">04</div>
+            <div>
+              <div class="lesson-top">Шаг 4 · Видео</div>
+              <h3>Настрой видеомонтажёра и задай ему свой стиль</h3>
+              <p class="lesson-copy">Подготовь один-два ролика, монтаж которых тебе нравится. Покажем монтажёру примеры, выберем шрифты, добавим инструкцию в проект и переключим модель на 6.3.1.</p>
+              <ol class="microsteps"><li>Найди ролик-референс: обрати внимание на темп, перебивки, подписи и обложку.</li><li>Чтобы отправить ссылку из Instagram или TikTok, открой ролик и нажми значок самолётика или «Поделиться», затем выбери «Копировать ссылку».</li><li>Вернись в проект GPT и вставь ссылку в чат. Если ссылка не открывается, скачай ролик только если можешь его скачать и прикрепить, затем добавь его кнопкой «+».</li><li>Выбери шрифты отдельно для трёх задач: акцентные слова в титрах, основной текст титров и заголовок на обложке.</li><li>Открой скачанный основной набор, скопируй раздел «Настройка видеомонтажёра» и вставь его в настройки проекта.</li><li>В верхней части чата выбери модель 6.3.1.</li><li>Попроси GPT разобрать референсы: выписать темп, тип титров, акценты и порядок кадров. Попроси применить эти принципы к твоему ролику, сохраняя собственный текст и идею.</li></ol>
+              <div class="video-placeholder" style="margin-top:16px"><span class="play-dot" aria-hidden="true">▶</span><div><strong>Видео шага будет встроено сюда</strong><span>Покажем, где найти ссылку, загрузить ролик и выбрать модель.</span></div></div>
+              <details class="lesson-details"><summary>Как разложить шрифты по ролям</summary><ul><li>Акцентный шрифт — для коротких ключевых слов.</li><li>Основной шрифт — для читаемых субтитров.</li><li>Шрифт обложки — для короткого заголовка, который виден в маленьком размере.</li></ul><p class="note">Ролик используй как образец темпа и визуальных приёмов. Проси GPT придумать свой монтаж для твоего видео, а не копировать чужой ролик целиком.</p></details>
+              <div class="lesson-actions" style="margin-top:16px"><button class="check-button" type="button" data-step="video-agent" aria-pressed="false"><span class="check-mark" aria-hidden="true"></span><span>Я настроила</span></button></div>
+            </div>
+          </article>
+
+          <article class="lesson" id="carousel-agent">
+            <div class="lesson-number">05</div>
+            <div>
+              <div class="lesson-top">Шаг 5 · Карусели</div>
+              <h3>Настрой агента для каруселей</h3>
+              <p class="lesson-copy">Добавь в тот же проект навык каруселей, подборку тем и заголовков. Агент будет вести тебя от одной идеи до структуры слайдов.</p>
+              <ol class="microsteps"><li>Открой файл «Основной набор инструкций и навыков» и найди раздел «Настройка каруселей».</li><li>Скопируй этот раздел в инструкции проекта.</li><li>Проверь, что основной набор и подборка идей прикреплены к проекту.</li><li>Напиши: «Помоги превратить эту тему в карусель. Сначала задай один вопрос».</li><li>Проверь обложку, порядок слайдов, основной текст и финальный призыв.</li></ol>
+              <div class="video-placeholder" style="margin-top:16px"><span class="play-dot" aria-hidden="true">▶</span><div><strong>Пошаговое видео будет встроено сюда</strong><span>Покажем загрузку навыка и первый запрос.</span></div></div>
+              <div class="lesson-actions" style="margin-top:16px"><button class="check-button" type="button" data-step="carousel-agent" aria-pressed="false"><span class="check-mark" aria-hidden="true"></span><span>Я настроила</span></button></div>
+            </div>
+          </article>
+
+          <article class="lesson" id="fallback">
+            <div class="lesson-number">06</div>
+            <div>
+              <div class="lesson-top">Шаг 6 · Если GPT не услышал звук</div>
+              <h3>Скопируй запасной запрос для титров</h3>
+              <p class="lesson-copy">На модели 6.3.1 отдельное расширение не обязательно для основного способа. Если GPT не расшифровал звук или остановился, прикрепи видео и отправь этот запрос.</p>
+              <div class="prompt-box"><strong>Запрос на расшифровку и титры</strong><pre id="fallback-prompt">Работай только с прикреплённым мной видео.
+
+1. Сначала проверь, получилось ли открыть видео и услышать речь. Если нет — сразу скажи об этом и попроси прислать видео или аудио ещё раз. Не делай вид, что услышал.
+2. Если речь слышна, напиши точную расшифровку. Не исправляй формулировки и не добавляй слова от себя. Неразборчивое место отметь как [неразборчиво].
+3. Разбей расшифровку на короткие удобные для чтения фразы титров, сохранив исходный порядок и смысл.
+4. Предложи, какие слова можно визуально выделить, но не меняй текст речи.
+5. Укажи таймкоды только там, где можешь определить их по видео. Если точные таймкоды определить не получается, отметь это отдельно и не угадывай.
+
+Сначала выдай расшифровку, затем список фраз для титров.</pre><button class="check-button" id="copy-fallback" type="button"><span class="check-mark" aria-hidden="true">⧉</span><span>Скопировать запрос</span></button><span class="sr-only" id="copy-status" aria-live="polite"></span></div>
+              <div class="lesson-actions" style="margin-top:16px"><button class="check-button" type="button" data-step="fallback" aria-pressed="false"><span class="check-mark" aria-hidden="true"></span><span>Я сохранила запрос</span></button></div>
+            </div>
+          </article>
+
+          <article class="lesson" id="practice">
+            <div class="lesson-number">07</div>
+            <div>
+              <div class="lesson-top">Шаг 7 · Первый результат</div>
+              <h3>Проверь двух помощников</h3>
+              <p class="lesson-copy">Попроси видеомонтажёра помочь с одним роликом, а агента каруселей — с одной темой. Сравни результат с тем, что хотела получить, и поправь инструкцию, если нужно.</p>
+              <ol class="microsteps"><li>Отправь в проект свой ролик или его ссылку.</li><li>Попроси план монтажа и короткие титры.</li><li>Дай агенту каруселей одну тему и пройди его вопросы.</li><li>Сохрани удачные настройки в проекте.</li></ol>
+              <div class="video-placeholder" style="margin-top:16px"><span class="play-dot" aria-hidden="true">✦</span><div><strong>Задание и пример результата добавим сюда</strong><span>Видео практики появится после записи.</span></div></div>
+              <div class="lesson-actions" style="margin-top:16px"><button class="check-button" type="button" data-step="practice" aria-pressed="false"><span class="check-mark" aria-hidden="true"></span><span>Я проверила</span></button></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <section class="section shell" id="materials">
+      <div class="section-head">
+        <div><div class="section-kicker">Можно сохранить</div><h2>Материалы урока</h2></div>
+        <p>Скачай нужные файлы на телефон, а затем прикрепи их к проекту GPT на шаге 3. У каждого файла есть короткое описание.</p>
+      </div>
+      <div class="materials-grid">
+        <article class="material-card"><span class="material-icon" aria-hidden="true">▤</span><div><h3>Основной набор навыков</h3><p>Один файл: инструкции для видеомонтажёра и каруселей, а также навыки Reels и подписей.</p><div class="resource-list"><div class="resource-row"><strong>Инструкции и навыки</strong><a class="download-link" href="materials/project-skills-and-instructions.md" download>Скачать MD</a></div></div></div></article>
+        <article class="material-card"><span class="material-icon" aria-hidden="true">✦</span><div><h3>Идеи и заголовки</h3><p>Материалы, чтобы быстро выбрать тему и собрать публикацию.</p><div class="resource-list"><div class="resource-row"><strong>150 идей для Reels</strong><a class="download-link" href="materials/reels-ideas-150.pdf" download>PDF</a></div><div class="resource-row"><strong>Заголовки для ленивых Reels</strong><a class="download-link" href="materials/lazy-reel-headlines.pdf" download>PDF</a></div><div class="resource-row"><strong>Заголовок, текст и призыв</strong><a class="download-link" href="materials/hook-copy-cta-prompts.pdf" download>PDF</a></div></div></div></article>
+         <article class="material-card"><span class="material-icon" aria-hidden="true">◉</span><div><h3>Монтаж и титры с телефона</h3><p>Пошаговый путь от скачивания файлов до первого запроса монтажёру.</p><div class="resource-list"><div class="resource-row"><strong>Гайд по файлам и монтажу</strong><a class="download-link" href="materials/chatgpt-reels-montage-notes.pdf" download>PDF</a></div><div class="resource-row"><strong>Три схемы монтажа</strong><a class="download-link" href="materials/wow-montage-prompts.pdf" download>PDF</a></div></div></div></article>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="faq-heading">
+      <div class="faq-grid">
+        <div class="faq-intro"><div class="section-kicker">Если что-то непонятно</div><h2 id="faq-heading">Коротко отвечаю</h2><p>Урок рассчитан на телефон и на тех, кто впервые настраивает помощника в ChatGPT.</p></div>
+        <div class="faq">
+          <details><summary>Можно проходить урок только с телефона?</summary><p>Да. Я буду показывать шаги на телефоне и добавлю подсказки, если интерфейс на твоём устройстве выглядит немного иначе.</p></details>
+          <details><summary>Нужно ли расширение для звука и титров?</summary><p>Для основного способа с моделью 6.3.1 расширение не нужно. Если GPT не распознал звук или титры, прикрепи видео и используй запасной запрос из шага 6.</p></details>
+          <details><summary>Что делать, если GPT долго грузится?</summary><p>Проверь, что SOCKS VPN подключён, и попробуй сервер США или Германии. Открой ссылку на SOCKS VPN в шаге 2.</p></details>
+          <details><summary>Как оплатить платный доступ без зарубежной карты?</summary><p>Напиши Никите в Telegram по нику @SakuraPSN26 и используй кодовую фразу «Я от Тони», чтобы получить специальную цену. Попроси актуальные шаги оплаты с телефона.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell next-step" id="next" aria-labelledby="next-title">
+      <div class="section-kicker">Продолжим вместе</div>
+      <div class="next-card">
+        <div><h3 id="next-title">Дальше — марафон «Золотая неделя по рилс»</h3><p><strong>Старт — 28 декабря 2026.</strong> За 10 дней ты получишь ежедневные задания и будешь выкладывать контент каждый день. Первые два дня посвятим минимальной упаковке аккаунта. Будет общий чат со знакомствами и участницами, которые проходят путь вместе. Навыки GPT помогут быстрее собирать ролики к заданиям.</p><p style="margin-top:12px">Сначала попробуй сделать один ролик и одну карусель. Потом присоединись, чтобы продолжить практику и получить обратную связь.</p></div>
+        <div class="next-placeholder">Ссылка на запись в марафон добавится сюда</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner"><span class="brand" style="font-size:21px">Практикум</span><span>Свой ИИ-видеомонтажёр в телефоне</span></div>
+  </footer>
+
+  <script>
+    (() => {
+      const key = "ai-video-editor-course-progress-v2";
+      const buttons = [...document.querySelectorAll("[data-step]")];
+      const track = document.querySelector("[role='progressbar']");
+      const fill = document.querySelector(".progress-fill");
+      const count = document.querySelector("#progress-count");
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { saved = {}; }
+
+      function paint() {
+        buttons.forEach((button) => {
+          const done = Boolean(saved[button.dataset.step]);
+          button.setAttribute("aria-pressed", String(done));
+          const label = button.querySelector("span:last-child");
+          const mark = button.querySelector(".check-mark");
+          if (mark) mark.textContent = done ? "✓" : "";
+          if (label) {
+            const stepLabels = {
+              registration: ["Я зарегистрировалась", "Готово"],
+              vpn: ["VPN подключён", "VPN готов"],
+              files: ["Я сохранила материалы", "Материалы сохранены"],
+              "video-agent": ["Я настроила монтажёра", "Монтажёр настроен"],
+              "carousel-agent": ["Я настроила карусели", "Карусели настроены"],
+              fallback: ["Я сохранила запрос", "Запрос сохранён"],
+              practice: ["Я проверила", "Проверено"]
+            };
+            const [todoLabel, doneLabel] = stepLabels[button.dataset.step] || ["Я сделала", "Готово"];
+            label.textContent = done ? doneLabel : todoLabel;
+          }
+        });
+        const total = buttons.length;
+        const completed = buttons.reduce((sum, button) => sum + (saved[button.dataset.step] ? 1 : 0), 0);
+        count.textContent = `${completed} из ${total} шагов`;
+        fill.style.width = `${(completed / total) * 100}%`;
+        track.setAttribute("aria-valuenow", String(completed));
+      }
+      buttons.forEach((button) => button.addEventListener("click", () => {
+        const step = button.dataset.step;
+        saved[step] = !saved[step];
+        try { localStorage.setItem(key, JSON.stringify(saved)); } catch (_) { /* прогресс останется до закрытия вкладки */ }
+        paint();
+      }));
+      const copyButton = document.querySelector("#copy-fallback");
+      const promptText = document.querySelector("#fallback-prompt");
+      const copyStatus = document.querySelector("#copy-status");
+      copyButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(promptText.textContent.trim());
+          copyStatus.textContent = "Запрос скопирован.";
+          copyButton.querySelector("span:last-child").textContent = "Запрос скопирован";
+        } catch (_) {
+          copyStatus.textContent = "Выдели текст запроса и скопируй его вручную.";
+        }
+      });
+      paint();
+    })();
+  </script>
+</body>
+</html>
